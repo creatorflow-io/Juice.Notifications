@@ -8,7 +8,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { NotificationsAdminApi } from '../core/api.service';
 import { apiResource } from '../shared/resource';
-import { Badge, TenantLinkPipe, problemText, words } from '../shared/ui';
+import { Badge, LoadError, TenantLinkPipe, problemText, words } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 import { tenantRights } from '../shared/rights';
 
@@ -18,14 +18,14 @@ import { tenantRights } from '../shared/rights';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, Badge, TenantLinkPipe],
+  imports: [PageHeader, LoadError, DatePipe, FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, Badge, TenantLinkPipe],
   template: `
     <jc-page-header [title]="key()" [crumbs]="[{ label: 'Correlations', link: (['correlations'] | naTenant: tenantId()) }, { label: application() }]"
       data-testid="correlation-key">
       <button mat-stroked-button type="button" (click)="correlation.reload()">Refresh</button>
     </jc-page-header>
     @if (correlation.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (correlation.error()) { <p class="na-error" data-testid="correlation-error">{{ error() }}</p> }
+    @if (correlation.error()) { <na-load-error data-testid="correlation-error" [message]="error()" (retry)="correlation.reload()" /> }
     @if (correlation.value(); as c) {
       <section class="na-card">
         <div class="na-actions"><na-badge [state]="c.state" data-testid="correlation-state" />

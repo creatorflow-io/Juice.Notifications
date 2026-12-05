@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
 import { NotificationsAdminApi } from '../core/api.service';
 import { apiResource } from '../shared/resource';
-import { Badge, TenantLinkPipe, problemText } from '../shared/ui';
+import { Badge, LoadError, TenantLinkPipe, problemText } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 
 /**
@@ -17,14 +17,14 @@ import { PageHeader } from '@juice-js/layout';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, RouterLink, MatButtonModule, MatProgressBarModule, Badge, TenantLinkPipe],
+  imports: [PageHeader, LoadError, DatePipe, RouterLink, MatButtonModule, MatProgressBarModule, Badge, TenantLinkPipe],
   template: `
     <jc-page-header title="Overview">
       @if (overview.value(); as o) { <span class="na-muted na-small" data-testid="overview-at">Last 24 hours, as of {{ o.at | date: 'MMM d, HH:mm:ss' }}</span> }
       <button mat-stroked-button type="button" (click)="overview.reload()">Refresh</button>
     </jc-page-header>
     @if (overview.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (overview.error()) { <p class="na-error" data-testid="overview-error">{{ error() }}</p> }
+    @if (overview.error()) { <na-load-error data-testid="overview-error" [message]="error()" (retry)="overview.reload()" /> }
     @if (overview.value(); as o) {
       <div class="na-tiles" data-testid="overview-tiles">
         <a class="na-card na-tile" [routerLink]="['deliveries'] | naTenant: tenantId()" [queryParams]="{ from: o.since }" data-testid="tile-deliveries">

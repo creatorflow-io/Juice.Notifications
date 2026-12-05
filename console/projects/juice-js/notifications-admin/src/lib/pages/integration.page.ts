@@ -13,7 +13,7 @@ import { Integration, Target } from '../core/models';
 import { NOTIFICATIONS_ADMIN_OPTIONS, under } from '../core/options';
 import { FormErrors, FormErrorsComponent, KIND_HINTS, NaFieldError, SECRET_REF_HINT, keyIssue, managedNote, rowAction, submit, validateAll, whenChanged } from '../shared/forms';
 import { apiResource } from '../shared/resource';
-import { Badge, TenantLinkPipe, problemText } from '../shared/ui';
+import { Badge, LoadError, TenantLinkPipe, problemText } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 import { tenantRights } from '../shared/rights';
 import { IntegrationForm } from './integration-form';
@@ -25,7 +25,7 @@ import { IntegrationForm } from './integration-form';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, JsonPipe, FormsModule,MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, Badge,
+  imports: [PageHeader, LoadError, DatePipe, JsonPipe, FormsModule,MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, Badge,
     TenantLinkPipe, NaFieldError, FormErrorsComponent, IntegrationForm],
   template: `
     <jc-page-header [title]="key()" [crumbs]="[{ label: 'Delivery channels', link: (['integrations'] | naTenant: tenantId()) }]"
@@ -33,7 +33,7 @@ import { IntegrationForm } from './integration-form';
       <button mat-stroked-button type="button" (click)="reload()">Refresh</button>
     </jc-page-header>
     @if (integration.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (integration.error() || providers.error()) { <p class="na-error" data-testid="integration-error">{{ error() }}</p> }
+    @if (integration.error() || providers.error()) { <na-load-error data-testid="integration-error" [message]="error()" (retry)="reload()" /> }
     @if (loaded() && !integration.value()) { <p class="na-muted" data-testid="integration-missing">There is no integration {{ key() }} in this tenant.</p> }
     @if (integration.value(); as i) {
       <section class="na-card">

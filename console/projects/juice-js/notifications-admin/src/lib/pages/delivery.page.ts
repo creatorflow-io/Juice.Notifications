@@ -5,7 +5,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { NotificationsAdminApi } from '../core/api.service';
 import { apiResource } from '../shared/resource';
-import { Badge, TenantLinkPipe, problemText, words } from '../shared/ui';
+import { Badge, LoadError, TenantLinkPipe, problemText, words } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 import { tenantRights } from '../shared/rights';
 
@@ -15,14 +15,14 @@ import { tenantRights } from '../shared/rights';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, RouterLink, MatButtonModule, MatProgressBarModule, Badge, TenantLinkPipe],
+  imports: [PageHeader, LoadError, DatePipe, RouterLink, MatButtonModule, MatProgressBarModule, Badge, TenantLinkPipe],
   template: `
     <jc-page-header class="na-title-mono" [title]="id()" [crumbs]="[{ label: 'Deliveries', link: (['deliveries'] | naTenant: tenantId()) }]"
       data-testid="delivery-id">
       <button mat-stroked-button type="button" (click)="detail.reload()">Refresh</button>
     </jc-page-header>
     @if (detail.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (detail.error()) { <p class="na-error" data-testid="delivery-error">{{ error() }}</p> }
+    @if (detail.error()) { <na-load-error data-testid="delivery-error" [message]="error()" (retry)="detail.reload()" /> }
     @if (detail.value(); as d) {
       <section class="na-card">
         <div class="na-actions">

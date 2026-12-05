@@ -14,7 +14,7 @@ import { NotificationsAdminApi } from '../core/api.service';
 import { TemplatePreview, TenantTypeDetail } from '../core/models';
 import { FormErrors, FormErrorsComponent, NaFieldError, Pending, submit, whenChanged } from '../shared/forms';
 import { apiResource } from '../shared/resource';
-import { TenantLinkPipe, problemText } from '../shared/ui';
+import { LoadError, TenantLinkPipe, problemText } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 import { tenantRights } from '../shared/rights';
 
@@ -32,7 +32,7 @@ interface PreviewPart { key: string; kind: 'html' | 'text' | 'json'; value: unkn
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, JsonPipe, FormsModule,MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule,
+  imports: [PageHeader, LoadError, DatePipe, JsonPipe, FormsModule,MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, MatSelectModule,
     TenantLinkPipe, NaFieldError, FormErrorsComponent],
   template: `
     <jc-page-header class="na-title-mono" [title]="key()" [crumbs]="[{ label: 'Types', link: (['types'] | naTenant: tenantId()) }]"
@@ -40,7 +40,7 @@ interface PreviewPart { key: string; kind: 'html' | 'text' | 'json'; value: unkn
       <button mat-stroked-button type="button" (click)="refresh()" data-testid="refresh">Refresh</button>
     </jc-page-header>
     @if (detail.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (detail.error()) { <p class="na-error" data-testid="type-error">{{ detailError() }}</p> }
+    @if (detail.error()) { <na-load-error data-testid="type-error" [message]="detailError()" (retry)="detail.reload()" /> }
     @if (detail.value(); as t) {
       <div class="na-grid-2">
         <section class="na-card">
@@ -98,7 +98,7 @@ interface PreviewPart { key: string; kind: 'html' | 'text' | 'json'; value: unkn
         </div>
         @if (locale() !== defaultLocale) { <p class="na-hint">Deliveries render {{ defaultLocale }} today; other locales are kept for when they don't.</p> }
         @if (template.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-        @if (template.error()) { <p class="na-error" data-testid="template-error">{{ templateError() }}</p> }
+        @if (template.error()) { <na-load-error data-testid="template-error" [message]="templateError()" (retry)="template.reload()" /> }
         @if (template.value(); as tpl) {
           <div class="na-grid-2">
             <div>

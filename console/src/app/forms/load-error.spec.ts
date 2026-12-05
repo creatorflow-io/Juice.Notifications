@@ -16,6 +16,14 @@ import { StormsPage } from '../../../projects/juice-js/notifications-admin/src/l
 import { SubscribersPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/subscribers.page';
 import { TopicsPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/topics.page';
 import { TypesPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/types.page';
+import { ApplicationPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/application.page';
+import { CorrelationPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/correlation.page';
+import { DeliveryPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/delivery.page';
+import { IntegrationPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/integration.page';
+import { OverviewPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/overview.page';
+import { SettingsPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/settings.page';
+import { SubscriberPage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/subscriber.page';
+import { TypePage } from '../../../projects/juice-js/notifications-admin/src/lib/pages/type.page';
 import { byId, hasId, render, root, settle } from './harness';
 
 const page = { items: [], next: null };
@@ -63,5 +71,40 @@ describe('a list that could not be read', () => {
     expect(api).toHaveBeenCalledTimes(2);
     expect(hasId(f, errorId)).toBe(false);
     expect(text()).toContain(emptyText);
+  });
+});
+
+/** Each detail page: its page, the read it makes, its inputs, the error's test id, and (if it has one) the "not found" text that must not show beside the error. */
+const details: [string, Type<unknown>, string, Record<string, unknown>, string, string?][] = [
+  ['application', ApplicationPage, 'application', { tenantId: undefined, key: 'app' }, 'application-error'],
+  ['correlation', CorrelationPage, 'correlation', { application: 'app', key: 'k' }, 'correlation-error'],
+  ['delivery', DeliveryPage, 'delivery', { id: 'd1' }, 'delivery-error'],
+  ['integration', IntegrationPage, 'integrations', { key: 'hook' }, 'integration-error', 'There is no integration'],
+  ['overview', OverviewPage, 'overview', {}, 'overview-error'],
+  ['settings', SettingsPage, 'settings', {}, 'settings-error'],
+  ['subscriber', SubscriberPage, 'subscriber', { id: 's1' }, 'subscriber-error'],
+  ['type', TypePage, 'type', { key: 'order.created' }, 'type-error'],
+];
+
+describe('a page whose read failed', () => {
+  it.each(details)('%s_ReadFails_ShowsTheErrorWithRetry_AndRetryReadsAgain', async (_name, component, read, inputs, errorId, missingText) => {
+    const api = vi.fn()
+      .mockReturnValueOnce(throwError(() => Object.assign(new Error('The store is down.'), { status: 500 })))
+      // The read after Retry: the integration list comes back empty (its page then says "not found"); the others fail again, which is enough to see it was asked.
+      .mockReturnValue(missingText ? of([]) : throwError(() => Object.assign(new Error('Still down.'), { status: 500 })));
+    const f = await render(component, { [read]: api }, inputs);
+    const text = () => root(f).textContent ?? '';
+
+    const alert = byId(f, errorId).querySelector('[role="alert"]')!;
+    expect(alert.textContent).toContain('The store is down.');
+    if (missingText) expect(text()).not.toContain(missingText);
+    const retry = byId(f, errorId).querySelector<HTMLButtonElement>('button[data-testid="retry-load"]')!;
+    expect(retry.tagName).toBe('BUTTON');
+
+    retry.click();
+    await settle(f);
+    expect(api).toHaveBeenCalledTimes(2);
+    if (missingText) expect(text()).toContain(missingText);
+    else expect(byId(f, errorId).querySelector('[role="alert"]')!.textContent).toContain('Still down.');
   });
 });

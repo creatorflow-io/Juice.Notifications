@@ -13,7 +13,7 @@ import { Application } from '../core/models';
 import { NOTIFICATIONS_ADMIN_OPTIONS, under } from '../core/options';
 import { FormErrors, FormErrorsComponent, NaFieldError, Pending, rowAction, submit, whenChanged } from '../shared/forms';
 import { apiResource } from '../shared/resource';
-import { problemText } from '../shared/ui';
+import { LoadError, problemText } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 import { SERVICE_APPLICATION, applicationIssues } from './applications.page';
 
@@ -30,7 +30,7 @@ function blank() {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, FormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatProgressBarModule,
+  imports: [PageHeader, LoadError, DatePipe, FormsModule, RouterLink, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatProgressBarModule,
     NaFieldError, FormErrorsComponent],
   host: { class: 'na-page' },
   styles: `:host { display: block; padding: 16px; }`,
@@ -39,7 +39,7 @@ function blank() {
       <button mat-stroked-button type="button" (click)="reload()" data-testid="refresh">Refresh</button>
     </jc-page-header>
     @if (app.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (app.error()) { <p class="na-error" data-testid="application-error">{{ error() }}</p> }
+    @if (app.error()) { <na-load-error data-testid="application-error" [message]="error()" (retry)="reload()" /> }
     @if (app.value(); as a) {
       @if (a.key === serviceApp) {
         <p class="na-notice" data-testid="application-service-owned">The service's own application: it sends the contact verifications, is

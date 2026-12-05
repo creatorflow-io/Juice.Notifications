@@ -11,7 +11,7 @@ import { Alias, Subscriber } from '../core/models';
 import { Check, FormErrors, FormErrorsComponent, KEY_PATTERN, NaFieldError, Pending, rowAction, submit, validateAll, whenChanged } from '../shared/forms';
 import { LOCAL_SOURCE, personName } from '../shared/people';
 import { apiResource } from '../shared/resource';
-import { TenantLinkPipe, problemText } from '../shared/ui';
+import { LoadError, TenantLinkPipe, problemText } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 
 /** A local user's fields, as the form holds them (empty for none). */
@@ -26,7 +26,7 @@ function blankLocal() {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, TenantLinkPipe,
+  imports: [PageHeader, LoadError, DatePipe, FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, TenantLinkPipe,
     NaFieldError, FormErrorsComponent],
   template: `
     <jc-page-header [title]="subscriber.value() ? name(subscriber.value()!) : id()"
@@ -34,7 +34,7 @@ function blankLocal() {
       <button mat-stroked-button type="button" (click)="reload()" data-testid="refresh">Refresh</button>
     </jc-page-header>
     @if (subscriber.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (subscriber.error()) { <p class="na-error" data-testid="subscriber-error">{{ error() }}</p> }
+    @if (subscriber.error()) { <na-load-error data-testid="subscriber-error" [message]="error()" (retry)="reload()" /> }
     @if (subscriber.value(); as s) {
       @if (s.mergedInto) {
         <p class="na-notice" data-testid="subscriber-merged">Linked into

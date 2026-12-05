@@ -10,7 +10,7 @@ import { NotificationsAdminApi } from '../core/api.service';
 import { TenantSettings } from '../core/models';
 import { FieldIssue, FormErrors, FormErrorsComponent, NaFieldError, Pending, submit, whenChanged } from '../shared/forms';
 import { apiResource } from '../shared/resource';
-import { TenantLinkPipe, problemText } from '../shared/ui';
+import { LoadError, TenantLinkPipe, problemText } from '../shared/ui';
 import { PageHeader } from '@juice-js/layout';
 import { tenantRights } from '../shared/rights';
 
@@ -38,13 +38,13 @@ function drafted(s: TenantSettings): Draft {
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DatePipe, FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, TenantLinkPipe,
+  imports: [PageHeader, LoadError, DatePipe, FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressBarModule, TenantLinkPipe,
     NaFieldError, FormErrorsComponent],
   template: `
     <jc-page-header title="Settings">
       <button mat-stroked-button type="button" (click)="reload()" data-testid="refresh">Refresh</button></jc-page-header>
     @if (settings.isLoading()) { <mat-progress-bar mode="indeterminate" /> }
-    @if (settings.error()) { <p class="na-error" data-testid="settings-error">{{ error() }}</p> }
+    @if (settings.error()) { <na-load-error data-testid="settings-error" [message]="error()" (retry)="reload()" /> }
     @if (settings.value(); as s) {
       <form class="na-form na-card" (ngSubmit)="save(s)" (input)="saved.set(false)" data-testid="settings-form">
         <h2>Storms</h2>
